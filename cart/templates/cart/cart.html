@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart | MedCare Pharmacy</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7f6;
+            color: #222;
+        }
+        
+        header {
+            background: #087f5b;
+            color: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        header a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        
+        .container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+        
+        h1 {
+            margin-bottom: 25px;
+            color: #087f5b;
+        }
+        
+        .message {
+            background: #e6f7ee;
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+        }
+        
+        .cart-item {
+            background: white;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+            box-shadow: 0 2px 8px #00000010;
+        }
+        
+        .product-info h3 {
+            margin-bottom: 8px;
+        }
+        
+        .product-info p {
+            margin: 7px 0;
+            color: #666;
+        }
+        
+        .original-price {
+            text-decoration: line-through;
+            color: #888;
+            margin-right: 8px;
+        }
+        
+        .discount-badge {
+            display: inline-block;
+            background: #e53935;
+            color: white;
+            padding: 5px 9px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .selling-price {
+            color: #087f5b;
+            font-size: 19px;
+            font-weight: bold;
+        }
+        
+        .quantity-form {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        input[type="number"] {
+            width: 75px;
+            padding: 9px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        
+        button {
+            border: none;
+            padding: 10px 14px;
+            border-radius: 5px;
+            cursor: pointer;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .remove-btn {
+            background: #dc3545;
+        }
+        
+        .buy-btn {
+            background: #f59e0b;
+        }
+        
+        .buy-btn:hover {
+            background: #d97706;
+        }
+        
+        .total {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            text-align: right;
+            margin-top: 20px;
+            box-shadow: 0 2px 8px #00000010;
+        }
+        
+        .total h2 {
+            color: #087f5b;
+            margin-bottom: 12px;
+        }
+        
+        .savings {
+            color: #16834b;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+        
+        .continue {
+            display: inline-block;
+            background: #087f5b;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 5px;
+            text-decoration: none;
+            margin-top: 15px;
+        }
+        
+        .empty {
+            background: white;
+            padding: 40px;
+            text-align: center;
+            border-radius: 10px;
+        }
+        
+        @media (max-width: 650px) {
+            .cart-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .quantity-form {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h2>MedCare Pharmacy</h2>
+        <a href="/">Continue Shopping</a>
+    </header>
+
+    <div class="container">
+
+        <h1>🛒 My Shopping Cart</h1>
+
+        {% for message in messages %}
+        <div class="message">{{ message }}</div>
+        {% endfor %} {% if cart_items %} {% for item in cart_items %}
+
+        <div class="cart-item">
+
+            <div class="product-info">
+
+                <h3>{{ item.product.medicine_name }}</h3>
+
+                <p>Brand: {{ item.product.brand_name }}</p>
+
+                {% if item.product.discount_percentage > 0 %}
+
+                <p>
+                    MRP:
+                    <span class="original-price">
+                                    ₹{{ item.product.price|floatformat:2 }}
+                                </span>
+                </p>
+
+                <p>
+                    <span class="discount-badge">
+                                    {{ item.product.discount_percentage }}% OFF
+                                </span>
+                </p>
+
+                <p>
+                    Selling Price:
+                    <span class="selling-price">
+                                    ₹{{ item.product.discounted_price|floatformat:2 }}
+                                </span>
+                </p>
+
+                <p>
+                    You Save:
+                    <strong style="color:green;">
+                                    ₹{{ item.discount_amount|floatformat:2 }}
+                                </strong>
+                </p>
+
+                {% else %}
+
+                <p>
+                    Price:
+                    <span class="selling-price">
+                                    ₹{{ item.product.price|floatformat:2 }}
+                                </span>
+                </p>
+
+                {% endif %}
+
+                <p>Quantity: {{ item.quantity }}</p>
+
+                <p>
+                    Subtotal:
+                    <strong class="selling-price">
+                                ₹{{ item.item_total|floatformat:2 }}
+                            </strong>
+                </p>
+
+            </div>
+
+            <!-- Quantity Update -->
+            <form method="POST" action="{% url 'update_cart' item.product.id %}" class="quantity-form">
+
+                {% csrf_token %}
+
+                <label>Quantity:</label>
+
+                <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.product.stock_quantity }}" required onchange="this.form.submit()">
+
+            </form>
+
+            <!-- Buy Particular Product -->
+            <form method="POST" action="{% url 'buy_now' item.product.id %}">
+
+                {% csrf_token %}
+
+                <input type="hidden" name="quantity" value="{{ item.quantity }}">
+
+                <button type="submit" class="buy-btn">
+                            ⚡ Buy Now
+                        </button>
+
+            </form>
+
+            <!-- Remove Product -->
+            <form method="POST" action="{% url 'remove_from_cart' item.product.id %}">
+
+                {% csrf_token %}
+
+                <button type="submit" class="remove-btn">
+                            Remove
+                        </button>
+
+            </form>
+
+        </div>
+
+        {% endfor %}
+
+        <div class="total">
+
+            {% if total_savings > 0 %}
+            <p class="savings">
+                Total Savings: ₹{{ total_savings|floatformat:2 }}
+            </p>
+            {% endif %}
+
+            <h2>
+                Total Amount: ₹{{ total_price|floatformat:2 }}
+            </h2>
+
+            <a href="{% url 'checkout' %}?cart=1" class="continue">
+                    Proceed to Checkout →
+                </a>
+
+            <br>
+
+            <a href="/" class="continue">
+                    Continue Shopping
+                </a>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty">
+
+            <h2>Your Cart is Empty!</h2>
+
+            <p>Add some medicines to continue shopping.</p>
+
+            <a href="/" class="continue">
+                    Browse Medicines
+                </a>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</body>
+
+</html>

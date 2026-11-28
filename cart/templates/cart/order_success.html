@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Order Successful | MedCare Pharmacy</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .success-box {
+            background: white;
+            max-width: 650px;
+            width: 100%;
+            padding: 35px 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 15px #00000012;
+        }
+        
+        .check {
+            width: 75px;
+            height: 75px;
+            background: #087f5b;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 40px;
+            margin: 0 auto 20px;
+        }
+        
+        h1 {
+            color: #087f5b;
+            font-size: 27px;
+        }
+        
+        .details {
+            background: #f4f7f6;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 25px;
+            text-align: left;
+            line-height: 1.8;
+        }
+        
+        .details p {
+            margin: 5px 0;
+            overflow-wrap: anywhere;
+        }
+        
+        .payment-box {
+            background: #f0faf5;
+            border: 1px solid #ccebdc;
+            padding: 18px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: left;
+            line-height: 1.8;
+        }
+        
+        .payment-box h3 {
+            color: #087f5b;
+            margin-top: 0;
+        }
+        
+        .payment-status {
+            display: inline-block;
+            background: #fff1cc;
+            color: #805600;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 13px;
+        }
+        
+        .medicine-list {
+            margin-top: 25px;
+            text-align: left;
+        }
+        
+        .medicine-list h3 {
+            color: #087f5b;
+            margin-bottom: 15px;
+        }
+        
+        .medicine-item {
+            background: #f4f7f6;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            line-height: 1.8;
+        }
+        
+        .total {
+            background: #e6f4ef;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 19px;
+            font-weight: bold;
+            color: #087f5b;
+            text-align: right;
+        }
+        
+        .note {
+            color: #555;
+            line-height: 1.6;
+            margin-top: 20px;
+        }
+        
+        .home-btn {
+            display: inline-block;
+            margin-top: 25px;
+            background: #087f5b;
+            color: white;
+            padding: 13px 25px;
+            text-decoration: none;
+            border-radius: 7px;
+            font-weight: bold;
+        }
+        
+        .home-btn:hover {
+            background: #065f46;
+        }
+        
+        @media (max-width: 500px) {
+            .success-box {
+                padding: 25px 15px;
+            }
+            h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="success-box">
+
+        <div class="check">✓</div>
+
+        <h1>Order Placed Successfully!</h1>
+
+        <p>Thank you for choosing MedCare Pharmacy.</p>
+
+        <!-- Order Details -->
+
+        <div class="details">
+
+            <p><strong>Order ID:</strong> #{{ order.id }}</p>
+
+            <p><strong>Customer:</strong> {{ order.customer_name }}</p>
+
+            <p><strong>Mobile:</strong> {{ order.mobile }}</p>
+
+            <p><strong>Email:</strong> {{ order.email }}</p>
+
+            <p><strong>Order Status:</strong> {{ order.status }}</p>
+
+        </div>
+
+        <!-- Payment Details -->
+
+        <div class="payment-box">
+
+            <h3>Payment Information</h3>
+
+            <p>
+                <strong>Payment Method:</strong> {% if order.payment_method == 'UPI' %} UPI {% elif order.payment_method == 'DEBIT_CARD' %} Debit Card {% elif order.payment_method == 'CREDIT_CARD' %} Credit Card {% elif order.payment_method == 'NET_BANKING'
+                %} Net Banking {% elif order.payment_method == 'COD' %} Cash on Delivery {% else %} {{ order.payment_method }} {% endif %}
+            </p>
+
+            {% if order.payment_method == 'UPI' %}
+            <p>
+                <strong>Demo UPI ID:</strong> {{ order.payment_reference }}
+            </p>
+            {% elif order.payment_method == 'DEBIT_CARD' or order.payment_method == 'CREDIT_CARD' %}
+            <p>
+                <strong>Demo Card Last 4 Digits:</strong> **** {{ order.payment_reference }}
+            </p>
+            {% elif order.payment_method == 'NET_BANKING' %}
+            <p>
+                <strong>Demo Bank:</strong> {{ order.payment_reference }}
+            </p>
+            {% endif %}
+
+            <p>
+                <strong>Payment Status:</strong>
+                <span class="payment-status">
+                    {{ order.get_payment_status_display }}
+                </span>
+            </p>
+
+            <p class="note">
+                This is a demo payment record. No actual money has been transferred.
+            </p>
+
+        </div>
+
+        <!-- Ordered Medicines -->
+
+        <div class="medicine-list">
+
+            <h3>Order Medicines</h3>
+
+            {% for item in order.items.all %}
+
+            <div class="medicine-item">
+
+                <strong>{{ item.product.medicine_name }}</strong>
+
+                <br>Brand: {{ item.product.brand_name }}
+
+                <br>Quantity: {{ item.quantity }}
+
+                <br>Price per item: ₹{{ item.price|floatformat:2 }}
+
+                <br>Subtotal: ₹{{ item.price|floatformat:2 }} {% if item.product.requires_prescription %}
+                <br>
+                <strong>Prescription Required</strong> {% endif %}
+
+            </div>
+
+            {% empty %}
+
+            <p>No medicine details available.</p>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="total">
+            Total Amount: ₹{{ order.total_price|floatformat:2 }}
+        </div>
+
+        {% if order.prescription %}
+
+        <p class="note">
+            Your prescription has been received. Our pharmacist will review it before order fulfillment.
+        </p>
+
+        {% else %}
+
+        <p class="note">
+            Your order has been received and is awaiting confirmation.
+        </p>
+
+        {% endif %}
+
+        <a href="/" class="home-btn">
+            Continue Shopping
+        </a>
+
+    </div>
+
+</body>
+
+</html>

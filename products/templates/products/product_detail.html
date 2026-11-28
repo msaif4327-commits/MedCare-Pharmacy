@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ product.medicine_name }} | MedCare</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f7fa;
+            color: #222;
+        }
+        
+        header {
+            background: #087f5b;
+            color: white;
+            padding: 20px 7%;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 25px;
+            background: white;
+            border-radius: 15px;
+            display: flex;
+            gap: 35px;
+            flex-wrap: wrap;
+        }
+        
+        .image-box {
+            flex: 1;
+            min-width: 250px;
+        }
+        
+        .image-box img {
+            width: 100%;
+            max-height: 350px;
+            object-fit: contain;
+        }
+        
+        .details {
+            flex: 1;
+            min-width: 250px;
+        }
+        
+        .price {
+            color: #087f5b;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        
+        .original-price {
+            color: #777;
+            font-size: 17px;
+            text-decoration: line-through;
+            margin-right: 10px;
+        }
+        
+        .discount-badge {
+            display: inline-block;
+            background: #e53935;
+            color: white;
+            padding: 6px 10px;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+        
+        .stock {
+            color: green;
+            font-weight: bold;
+        }
+        
+        .description {
+            line-height: 1.6;
+        }
+        
+        .add-cart,
+        .buy-now {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            margin-top: 15px;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .add-cart {
+            background: #087f5b;
+        }
+        
+        .add-cart:hover {
+            background: #065f46;
+        }
+        
+        .buy-now {
+            background: #f59e0b;
+        }
+        
+        .buy-now:hover {
+            background: #d97706;
+        }
+        
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #087f5b;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>MedCare Pharmacy</header>
+
+    <div class="container">
+
+        <div class="image-box">
+            {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.medicine_name }}"> {% else %}
+            <p>Image not available</p>
+            {% endif %}
+        </div>
+
+        <div class="details">
+
+            <h1>{{ product.medicine_name }}</h1>
+
+            <p><strong>Brand:</strong> {{ product.brand_name }}</p>
+            <p><strong>Generic Name:</strong> {{ product.generic_name }}</p>
+            <p><strong>Category:</strong> {{ product.category }}</p>
+
+            {% if product.discount_percentage > 0 %}
+
+            <span class="discount-badge">
+                    {{ product.discount_percentage }}% OFF
+                </span>
+
+            <p>
+                <span class="original-price">
+                        ₹{{ product.price }}
+                    </span>
+            </p>
+
+            <p class="price">
+                ₹{{ product.discounted_price|floatformat:2 }}
+            </p>
+
+            {% else %}
+
+            <p class="price">
+                ₹{{ product.price }}
+            </p>
+
+            {% endif %} {% if product.stock_quantity > 0 %}
+
+            <p class="stock">In Stock</p>
+
+            <!-- Add to Cart -->
+            <form method="POST" action="{% url 'add_to_cart' product.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="quantity" value="1">
+
+                <button type="submit" class="add-cart">
+                    🛒 Add to Cart
+                </button>
+            </form>
+
+            <!-- Buy Now -->
+            <form method="POST" action="{% url 'buy_now' product.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="quantity" value="1">
+
+                <button type="submit" class="buy-now">
+                    ⚡ Buy Now
+                </button>
+            </form>
+
+            {% else %}
+
+            <p style="color:red;">Out of Stock</p>
+
+            {% endif %}
+
+            <p class="description">{{ product.description }}</p>
+
+            <a href="/" class="back">← Back to Home</a>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

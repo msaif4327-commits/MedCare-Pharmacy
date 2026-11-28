@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Account | MedCare Pharmacy</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        
+        body {
+            min-height: 100vh;
+            background: #f3f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+        }
+        
+        .signup-container {
+            width: 100%;
+            max-width: 450px;
+            background: white;
+            padding: 35px;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+        }
+        
+        .logo {
+            text-align: center;
+            color: #07866d;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        h2 {
+            text-align: center;
+            color: #222;
+            margin-bottom: 8px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #777;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+        
+        .tabs {
+            display: flex;
+            background: #edf5f2;
+            border-radius: 8px;
+            padding: 5px;
+            margin-bottom: 25px;
+        }
+        
+        .tab {
+            width: 50%;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            color: #555;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 7px;
+            margin: 0;
+        }
+        
+        .tab.active {
+            background: #07866d;
+            color: white;
+        }
+        
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: bold;
+            margin: 15px 0 7px;
+            color: #333;
+        }
+        
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            outline: none;
+            font-size: 14px;
+        }
+        
+        input:focus {
+            border-color: #07866d;
+        }
+        
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            margin-top: 24px;
+            border: none;
+            border-radius: 8px;
+            background: #07866d;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .submit-btn:hover {
+            background: #056b57;
+        }
+        
+        .message {
+            background: #fff0f0;
+            color: #c62828;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            font-size: 13px;
+        }
+        
+        .success {
+            background: #e8f7ee;
+            color: #18743b;
+        }
+        
+        .home-link {
+            display: block;
+            text-align: center;
+            margin-top: 22px;
+            color: #07866d;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="signup-container">
+
+        <div class="logo">MedCare Pharmacy</div>
+
+        <!-- SIGNUP AND LOGIN TABS -->
+        <div class="tabs">
+
+            <button type="button" class="tab active" id="signupTab" onclick="showForm('signup')">
+                Sign Up
+            </button>
+
+            <button type="button" class="tab" id="loginTab" onclick="showForm('login')">
+                Login
+            </button>
+
+        </div>
+
+        {% if messages %} {% for message in messages %}
+        <div class="message {% if message.tags == 'success' %}success{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %} {% endif %}
+
+        <!-- SIGNUP FORM -->
+        <div id="signupForm">
+
+            <h2>Create Your Account</h2>
+
+            <p class="subtitle">
+                Sign up to enjoy a better pharmacy shopping experience.
+            </p>
+
+            <form method="POST" action="{% url 'signup' %}">
+                {% csrf_token %}
+
+                <label>Full Name</label>
+                <input type="text" name="full_name" placeholder="Enter your full name" value="{{ request.POST.full_name|default:'' }}" required>
+
+                <label>Username</label>
+                <input type="text" name="username" placeholder="Choose a username" value="{{ request.POST.username|default:'' }}" required>
+
+                <label>Email Address</label>
+                <input type="email" name="email" placeholder="Enter your email" value="{{ request.POST.email|default:'' }}" required>
+
+                <label>Password</label>
+                <input type="password" name="password" placeholder="Create a password" required>
+
+                <label>Confirm Password</label>
+                <input type="password" name="confirm_password" placeholder="Confirm your password" required>
+
+                <button type="submit" class="submit-btn">
+                    Create Account
+                </button>
+
+            </form>
+
+        </div>
+
+        <!-- LOGIN FORM -->
+        <div id="loginForm" class="hidden">
+
+            <h2>Welcome Back!</h2>
+
+            <p class="subtitle">
+                Login to your MedCare Pharmacy account.
+            </p>
+
+            <form method="POST" action="{% url 'login' %}">
+                {% csrf_token %}
+
+                <label>Username</label>
+                <input type="text" name="username" placeholder="Enter your username" required>
+
+                <label>Password</label>
+                <input type="password" name="password" placeholder="Enter your password" required>
+
+                <button type="submit" class="submit-btn">
+                    Login to Account
+                </button>
+
+            </form>
+
+        </div>
+
+        <a href="/" class="home-link">← Back to Home</a>
+
+    </div>
+
+    <script>
+        function showForm(type) {
+
+            const signupForm = document.getElementById('signupForm');
+            const loginForm = document.getElementById('loginForm');
+
+            const signupTab = document.getElementById('signupTab');
+            const loginTab = document.getElementById('loginTab');
+
+            if (type === 'login') {
+
+                signupForm.classList.add('hidden');
+                loginForm.classList.remove('hidden');
+
+                signupTab.classList.remove('active');
+                loginTab.classList.add('active');
+
+            } else {
+
+                loginForm.classList.add('hidden');
+                signupForm.classList.remove('hidden');
+
+                loginTab.classList.remove('active');
+                signupTab.classList.add('active');
+
+            }
+        }
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | MedCare Pharmacy</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7f6;
+            color: #222;
+        }
+        
+        header {
+            background: #087f5b;
+            color: white;
+            padding: 20px 7%;
+            font-size: 23px;
+            font-weight: bold;
+        }
+        
+        .container {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 25px;
+        }
+        
+        .box {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px #00000010;
+        }
+        
+        h2 {
+            color: #087f5b;
+            margin-top: 0;
+        }
+        
+        label {
+            display: block;
+            margin: 15px 0 7px;
+            font-weight: bold;
+        }
+        
+        input,
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+        
+        textarea {
+            resize: vertical;
+        }
+        
+        .payment-note {
+            background: #fff8e6;
+            color: #805600;
+            padding: 12px;
+            border-radius: 7px;
+            font-size: 13px;
+            line-height: 1.5;
+            margin-top: 12px;
+        }
+        
+        .payment-details {
+            display: none;
+        }
+        
+        .place-order {
+            width: 100%;
+            padding: 14px;
+            margin-top: 20px;
+            background: #087f5b;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .place-order:hover {
+            background: #065f46;
+        }
+        
+        .product-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .product-name {
+            font-size: 17px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        
+        .product-item p {
+            margin: 8px 0;
+            color: #666;
+        }
+        
+        .original-price {
+            text-decoration: line-through;
+            color: #888;
+        }
+        
+        .discount-badge {
+            display: inline-block;
+            background: #ffe5e5;
+            color: #d62828;
+            padding: 5px 9px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .selling-price {
+            color: #087f5b;
+            font-weight: bold;
+        }
+        
+        .item-total {
+            color: #087f5b !important;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        .savings {
+            color: #16803c;
+            font-weight: bold;
+            background: #e9f8ee;
+            padding: 12px;
+            border-radius: 7px;
+        }
+        
+        .total {
+            border-top: 1px solid #ddd;
+            margin-top: 20px;
+            padding-top: 15px;
+            font-size: 21px;
+            font-weight: bold;
+            color: #087f5b;
+        }
+        
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #087f5b;
+            text-decoration: none;
+        }
+        
+        .prescription-note {
+            color: #b45309;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+        
+        .message {
+            padding: 12px;
+            margin-bottom: 15px;
+            background: #fff0f0;
+            color: #b42318;
+            border-radius: 6px;
+        }
+        
+        @media(max-width: 700px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        MedCare Pharmacy
+    </header>
+
+    <div class="container">
+
+        <!-- Delivery Details -->
+
+        <div class="box">
+
+            <h2>Delivery Details</h2>
+
+            {% for message in messages %}
+            <div class="message">{{ message }}</div>
+            {% endfor %}
+
+            <form method="POST" action="{% url 'place_order' %}" enctype="multipart/form-data">
+
+                {% csrf_token %}
+
+                <label>Full Name</label>
+                <input type="text" name="customer_name" maxlength="150" required>
+
+                <label>Mobile Number</label>
+                <input type="tel" name="mobile" pattern="[0-9]{10}" maxlength="10" required>
+
+                <label>Email Address</label>
+                <input type="email" name="email" required>
+
+                <label>Full Delivery Address</label>
+                <textarea name="address" rows="4" required></textarea> {% if requires_prescription %}
+
+                <label>Upload Doctor's Prescription</label>
+                <input type="file" name="prescription" accept=".jpg,.jpeg,.png,.pdf" required>
+
+                <p class="prescription-note">
+                    Prescription medicines require pharmacist verification.
+                </p>
+
+                {% endif %}
+
+                <hr style="border:0; border-top:1px solid #eee; margin:25px 0;">
+
+                <h2>Payment Method</h2>
+
+                <label>Select Payment Method</label>
+
+                <select name="payment_method" id="payment_method" required>
+                    <option value="">-- Select Payment Method --</option>
+                    <option value="UPI">UPI</option>
+                    <option value="DEBIT_CARD">Debit Card</option>
+                    <option value="CREDIT_CARD">Credit Card</option>
+                    <option value="NET_BANKING">Net Banking</option>
+                    <option value="COD">Cash on Delivery</option>
+                </select>
+
+                <div id="payment_details_box" class="payment-details">
+
+                    <label id="payment_reference_label">Payment Details</label>
+
+                    <input type="text" name="payment_reference" id="payment_reference" maxlength="100" placeholder="Enter demo details">
+
+                    <p class="payment-note" id="payment_help">
+                        Demo only. No real payment will be processed.
+                    </p>
+
+                </div>
+
+                <div class="payment-note">
+                    This is a demo payment system. Do not enter real card numbers, CVV, UPI PIN or banking passwords. No money will be transferred.
+                </div>
+
+                <button type="submit" class="place-order">
+                    Place Order
+                </button>
+
+            </form>
+
+        </div>
+
+        <!-- Order Summary -->
+
+        <div class="box">
+
+            <h2>Order Summary</h2>
+
+            {% for item in checkout_items %}
+
+            <div class="product-item">
+
+                <div class="product-name">
+                    {{ item.product.medicine_name }}
+                </div>
+
+                <p>Brand: {{ item.product.brand_name }}</p>
+
+                {% if item.product.discount_percentage > 0 %}
+
+                <p>
+                    MRP:
+                    <span class="original-price">
+                        ₹{{ item.product.price|floatformat:2 }}
+                    </span>
+                </p>
+
+                <p>
+                    <span class="discount-badge">
+                        {{ item.product.discount_percentage }}% OFF
+                    </span>
+                </p>
+
+                <p>
+                    Selling Price:
+                    <span class="selling-price">
+                        ₹{{ item.product.discounted_price|floatformat:2 }}
+                    </span>
+                </p>
+
+                <p class="selling-price">
+                    You Save: ₹{{ item.discount_amount|floatformat:2 }}
+                </p>
+
+                {% else %}
+
+                <p>
+                    Price:
+                    <span class="selling-price">
+                        ₹{{ item.product.price|floatformat:2 }}
+                    </span>
+                </p>
+
+                {% endif %}
+
+                <p>Quantity: {{ item.quantity }}</p>
+
+                <p class="item-total">
+                    Subtotal: ₹{{ item.item_total|floatformat:2 }}
+                </p>
+
+                {% if item.product.requires_prescription %}
+                <p class="prescription-note">
+                    Prescription required
+                </p>
+                {% endif %}
+
+            </div>
+
+            {% endfor %} {% if total_savings > 0 %}
+            <p class="savings">
+                Total Savings: ₹{{ total_savings|floatformat:2 }}
+            </p>
+            {% endif %}
+
+            <div class="total">
+                Grand Total: ₹{{ total_price|floatformat:2 }}
+            </div>
+
+            <a href="{% url 'cart' %}" class="back">
+                ← Back to Cart
+            </a>
+
+        </div>
+
+    </div>
+
+    <script>
+        const paymentMethod = document.getElementById('payment_method');
+        const detailsBox = document.getElementById('payment_details_box');
+        const referenceInput = document.getElementById('payment_reference');
+        const referenceLabel = document.getElementById('payment_reference_label');
+        const paymentHelp = document.getElementById('payment_help');
+
+        paymentMethod.addEventListener('change', function() {
+
+            const method = this.value;
+
+            detailsBox.style.display = 'none';
+            referenceInput.required = false;
+            referenceInput.value = '';
+
+            if (method === 'UPI') {
+                detailsBox.style.display = 'block';
+                referenceLabel.textContent = 'Demo UPI ID';
+                referenceInput.placeholder = 'example@upi';
+                referenceInput.required = true;
+                paymentHelp.textContent = 'Enter a sample UPI ID only. No payment will be made.';
+            } else if (method === 'DEBIT_CARD' || method === 'CREDIT_CARD') {
+                detailsBox.style.display = 'block';
+                referenceLabel.textContent = 'Last 4 Digits (Demo Only)';
+                referenceInput.placeholder = 'Example: 1234';
+                referenceInput.maxLength = 4;
+                referenceInput.pattern = '[0-9]{4}';
+                referenceInput.required = true;
+                paymentHelp.textContent = 'Enter only 4 sample digits. Never enter your real card number or CVV.';
+            } else if (method === 'NET_BANKING') {
+                detailsBox.style.display = 'block';
+                referenceLabel.textContent = 'Bank Name (Demo Only)';
+                referenceInput.placeholder = 'Example: SBI';
+                referenceInput.removeAttribute('pattern');
+                referenceInput.maxLength = 100;
+                referenceInput.required = true;
+                paymentHelp.textContent = 'Enter a sample bank name only. Do not enter banking passwords.';
+            }
+
+            if (method !== 'DEBIT_CARD' && method !== 'CREDIT_CARD') {
+                referenceInput.removeAttribute('pattern');
+                referenceInput.maxLength = 100;
+            }
+        });
+    </script>
+
+</body>
+
+</html>

@@ -179,3 +179,11 @@ cython_debug/
 #  refer to https://docs.cursor.com/context/ignore-files
 .cursorignore
 .cursorindexingignore
+# Local environment files
+.env.*
+
+# VS Code settings
+.vscode/
+
+# Uploaded media and private files
+media/
